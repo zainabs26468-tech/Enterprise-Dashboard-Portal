@@ -20,20 +20,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm install
-        working-directory: ./Enterprise-Dashboard-Portal
-
-      - name: Build project
-        run: npm run build
-        working-directory: ./Enterprise-Dashboard-Portal
+      - name: Install and Build
+        run: |
+          if [ -f "package.json" ]; then
+            npm install
+            npm run build
+            mkdir -p final_dist
+            cp -r dist/* final_dist/
+          else
+            cd Enterprise-Dashboard-Portal
+            npm install
+            npm run build
+            mkdir -p ../final_dist
+            cp -r dist/* ../final_dist/
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./Enterprise-Dashboard-Portal/dist
+          path: ./final_dist
 
   deploy:
     needs: build
